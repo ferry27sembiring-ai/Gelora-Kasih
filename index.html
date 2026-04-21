@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yayasan Panti Asuhan Gelora Kasih</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ============ OVERLAY / MODALS ============ -->
+<div id="authOverlay" class="overlay hidden">
+  <div class="modal" id="loginModal">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="modal-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Masuk</button>
+      <button class="tab-btn" onclick="switchTab('signup')">Daftar</button>
+    </div>
+    <!-- Login -->
+    <div id="loginForm" class="tab-content active">
+      <div class="modal-logo"><img src="" alt="" onerror="this.style.display='none'"/><span class="logo-text-sm">Gelora Kasih</span></div>
+      <h2>Selamat Datang Kembali</h2>
+      <p class="modal-sub">Masuk untuk melihat laporan & kelola donasi</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="email@contoh.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+      </div>
+      <div class="form-row-end"><a href="#" class="link-sm">Lupa password?</a></div>
+      <button class="btn-primary full" onclick="doLogin()">Masuk</button>
+      <div id="loginMsg" class="msg-box hidden"></div>
+      <div class="divider"><span>atau</span></div>
+      <p class="center-text">Demo admin: <b>admin@gelorakasih.org</b> / <b>admin123</b></p>
+    </div>
+    <!-- Signup -->
+    <div id="signupForm" class="tab-content">
+      <h2>Bergabung Bersama Kami</h2>
+      <p class="modal-sub">Daftar untuk mulai berdonasi atau menjadi relawan</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nama Depan</label>
+          <input type="text" id="signupFirst" placeholder="Nama depan" />
+        </div>
+        <div class="form-group">
+          <label>Nama Belakang</label>
+          <input type="text" id="signupLast" placeholder="Nama belakang" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="email@contoh.com" />
+      </div>
+      <div class="form-group">
+        <label>No. HP</label>
+        <input type="text" id="signupPhone" placeholder="08xx-xxxx-xxxx" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPass" placeholder="Min. 8 karakter" />
+      </div>
+      <div class="form-group">
+        <label>Peran</label>
+        <select id="signupRole">
+          <option value="donor">Donatur</option>
+          <option value="volunteer">Relawan</option>
+          <option value="staff">Staf Panti</option>
+        </select>
+      </div>
+      <button class="btn-primary full" onclick="doSignup()">Buat Akun</button>
+      <div id="signupMsg" class="msg-box hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Donation Modal -->
+<div id="donateOverlay" class="overlay hidden">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeDonate()">✕</button>
+    <h2>💛 Berikan Donasi</h2>
+    <p class="modal-sub">Setiap rupiah yang Anda berikan mengubah kehidupan anak-anak kami</p>
+    <div class="donate-steps">
+      <div class="donate-step active" id="dStep1">
+        <div class="step-num">1</div>
+        <div>Pilih Program</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="donate-step" id="dStep2">
+        <div class="step-num">2</div>
+        <div>Jumlah</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="donate-step" id="dStep3">
+        <div class="step-num">3</div>
+        <div>Pembayaran</div>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div id="donateStep1" class="donate-content active">
+      <div class="program-cards">
+        <div class="program-card selected" onclick="selectProgram(this,'Pendidikan')">
+          <div class="pc-icon">📚</div>
+          <div class="pc-title">Pendidikan</div>
+          <div class="pc-desc">Biaya sekolah & perlengkapan belajar</div>
+        </div>
+        <div class="program-card" onclick="selectProgram(this,'Nutrisi & Kesehatan')">
+          <div class="pc-icon">🥗</div>
+          <div class="pc-title">Nutrisi & Kesehatan</div>
+          <div class="pc-desc">Gizi seimbang & layanan kesehatan</div>
+        </div>
+        <div class="program-card" onclick="selectProgram(this,'Infrastruktur')">
+          <div class="pc-icon">🏠</div>
+          <div class="pc-title">Infrastruktur</div>
+          <div class="pc-desc">Renovasi & fasilitas hunian</div>
+        </div>
+        <div class="program-card" onclick="selectProgram(this,'Kemandirian')">
+          <div class="pc-icon">🌱</div>
+          <div class="pc-title">Kemandirian</div>
+          <div class="pc-desc">Pelatihan keterampilan hidup</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="donateNext(1)">Lanjutkan →</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="donateStep2" class="donate-content">
+      <div class="amount-preset">
+        <button class="amt-btn" onclick="setAmt(this,50000)">Rp 50.000</button>
+        <button class="amt-btn" onclick="setAmt(this,100000)">Rp 100.000</button>
+        <button class="amt-btn" onclick="setAmt(this,250000)">Rp 250.000</button>
+        <button class="amt-btn" onclick="setAmt(this,500000)">Rp 500.000</button>
+        <button class="amt-btn" onclick="setAmt(this,1000000)">Rp 1.000.000</button>
+        <button class="amt-btn" onclick="setAmt(this,0)">Lainnya</button>
+      </div>
+      <div class="form-group" id="customAmtWrap" style="display:none">
+        <label>Jumlah Kustom (Rp)</label>
+        <input type="number" id="customAmt" placeholder="Masukkan jumlah" />
+      </div>
+      <div class="donate-type">
+        <label class="radio-card">
+          <input type="radio" name="dType" value="sekali" checked />
+          <span>Donasi Sekali</span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="dType" value="bulanan" />
+          <span>Donasi Bulanan 🔄</span>
+        </label>
+      </div>
+      <div class="impact-box" id="impactBox">
+        <div class="impact-icon">✨</div>
+        <div id="impactText">Pilih jumlah donasi untuk melihat dampaknya</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="donateBack(2)">← Kembali</button>
+        <button class="btn-primary" onclick="donateNext(2)">Lanjutkan →</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div id="donateStep3" class="donate-content">
+      <div class="payment-summary">
+        <div class="ps-row"><span>Program:</span><b id="sumProgram">-</b></div>
+        <div class="ps-row"><span>Jumlah:</span><b id="sumAmount">-</b></div>
+        <div class="ps-row"><span>Tipe:</span><b id="sumType">-</b></div>
+      </div>
+      <h4>Pilih Metode Pembayaran</h4>
+      <div class="payment-methods">
+        <div class="pay-method selected" onclick="selectPay(this,'Transfer BRI')">
+          <span>🏦</span> Transfer BRI
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'Transfer BCA')">
+          <span>🏦</span> Transfer BCA
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'QRIS')">
+          <span>📱</span> QRIS
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'GoPay')">
+          <span>💚</span> GoPay
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'OVO')">
+          <span>💜</span> OVO
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'Dana')">
+          <span>💙</span> Dana
+        </div>
+      </div>
+      <div id="payDetail" class="pay-detail">
+        <div class="bank-info">
+          <p><b>BRI:</b> 0123-456-789-012</p>
+          <p><b>a/n:</b> Yayasan Panti Asuhan Gelora Kasih</p>
+          <p class="pay-note">Cantumkan nama lengkap pada berita transfer</p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nama Donatur</label>
+        <input type="text" id="donorName" placeholder="Nama lengkap Anda" />
+      </div>
+      <div class="form-group">
+        <label>Email (untuk bukti donasi)</label>
+        <input type="email" id="donorEmail" placeholder="email@contoh.com" />
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="donorAnon" />
+        <span>Donasi sebagai anonim</span>
+      </label>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="donateBack(3)">← Kembali</button>
+        <button class="btn-primary" onclick="submitDonate()">✓ Konfirmasi Donasi</button>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="donateSuccess" class="donate-content">
+      <div class="success-anim">
+        <div class="success-circle">✓</div>
+        <h3>Terima Kasih!</h3>
+        <p>Donasi Anda telah kami terima. Bukti donasi akan dikirim ke email Anda.</p>
+        <p class="success-quote">"Sebab jika ada kemauan yang rela, maka nilainya ditentukan oleh apa yang ada padanya, bukan oleh apa yang tidak ada padanya." — 2 Kor 8:12</p>
+        <button class="btn-primary" onclick="closeDonate()">Kembali ke Beranda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chat Widget -->
+<div id="chatWidget" class="chat-widget hidden">
+  <div class="chat-header">
+    <div class="chat-avatar">GK</div>
+    <div>
+      <div class="chat-name">Tim Gelora Kasih</div>
+      <div class="chat-status">● Online</div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">
+      <div class="chat-bubble">Halo! 👋 Selamat datang di Panti Asuhan Gelora Kasih. Ada yang bisa kami bantu?</div>
+      <div class="chat-time">Sekarang</div>
+    </div>
+    <div class="chat-quick">
+      <button onclick="quickMsg('Bagaimana cara berdonasi?')">Cara donasi?</button>
+      <button onclick="quickMsg('Saya ingin menjadi relawan')">Jadi relawan</button>
+      <button onclick="quickMsg('Info tentang program anak')">Info program</button>
+      <button onclick="quickMsg('Lokasi panti asuhan')">Lokasi</button>
+    </div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Tulis pesan..." onkeypress="if(event.key==='Enter') sendChat()" />
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+<button class="chat-toggle" onclick="toggleChat()" id="chatToggleBtn">
+  <span id="chatIcon">💬</span>
+  <span class="chat-badge hidden" id="chatBadge">1</span>
+</button>
+
+<!-- ============ NAVBAR ============ -->
+<nav id="navbar">
+  <div class="nav-container">
+    <a href="#home" class="nav-logo" onclick="showPage('home')">
+      <div class="logo-mark">GK</div>
+      <div class="logo-text">
+        <span class="logo-main">Gelora Kasih</span>
+        <span class="logo-sub">Panti Asuhan Yayasan</span>
+      </div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#" onclick="showPage('home')" class="nav-link active">Beranda</a>
+      <a href="#" onclick="showPage('about')" class="nav-link">Tentang Kami</a>
+      <a href="#" onclick="showPage('children')" class="nav-link">Anak Asuh</a>
+      <a href="#" onclick="showPage('programs')" class="nav-link">Program</a>
+      <a href="#" onclick="showPage('finance')" class="nav-link">Transparansi</a>
+      <a href="#" onclick="showPage('volunteer')" class="nav-link">Relawan</a>
+      <a href="#" onclick="showPage('contact')" class="nav-link">Kontak</a>
+    </div>
+    <div class="nav-actions">
+      <div id="userInfo" class="user-info hidden">
+        <span id="userGreet"></span>
+        <button class="btn-ghost" onclick="showPage('dashboard')">Dashboard</button>
+        <button class="btn-ghost-sm" onclick="doLogout()">Keluar</button>
+      </div>
+      <div id="guestActions">
+        <button class="btn-ghost" onclick="openAuth()">Masuk</button>
+        <button class="btn-primary" onclick="openDonate()">❤️ Donasi</button>
+      </div>
+    </div>
+    <button class="hamburger" onclick="toggleMobile()" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<!-- ============ PAGES ============ -->
+<main id="mainContent">
+
+<!-- ===== HOME PAGE ===== -->
+<section id="page-home" class="page active">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-bg">
+      <div class="hero-shape sh1"></div>
+      <div class="hero-shape sh2"></div>
+      <div class="hero-shape sh3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">🙏 Melayani Sejak 1967</div>
+      <h1 class="hero-title">Bersama, Kita Ubah<br><span class="hero-accent">Masa Depan Mereka</span></h1>
+      <p class="hero-desc">Yayasan Panti Asuhan Gelora Kasih — tempat di mana 70 anak yatim piatu menemukan kasih, pendidikan, dan harapan di Sibolangit, Sumatera Utara.</p>
+      <div class="hero-actions">
+        <button class="btn-primary btn-lg" onclick="openDonate()">❤️ Donasi Sekarang</button>
+        <button class="btn-outline btn-lg" onclick="showPage('about')">Kenali Kami</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num" data-target="70">0</div>
+          <div class="stat-label">Anak Asuh</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="57">0</div>
+          <div class="stat-label">Tahun Berdiri</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="500">0</div>
+          <div class="stat-label">Alumni</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="120">0</div>
+          <div class="stat-label">Donatur Aktif</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-float">
+        <div class="hcf-inner">
+          <div class="hcf-icon">📚</div>
+          <div>
+            <div class="hcf-title">Pendidikan</div>
+            <div class="hcf-sub">SD–SMA terjamin</div>
+          </div>
+        </div>
+        <div class="hcf-inner" style="margin-top:12px">
+          <div class="hcf-icon">🌱</div>
+          <div>
+            <div class="hcf-title">Kemandirian</div>
+            <div class="hcf-sub">Bertani & beternak</div>
+          </div>
+        </div>
+        <div class="hcf-inner" style="margin-top:12px">
+          <div class="hcf-icon">🙌</div>
+          <div>
+            <div class="hcf-title">Pembinaan</div>
+            <div class="hcf-sub">Rohani & karakter</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trust Bar -->
+  <div class="trust-bar">
+    <div class="trust-item"><span class="trust-icon">🏛️</span> Di bawah naungan GBKP</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><span class="trust-icon">📋</span> Terdaftar Kemendikbud</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><span class="trust-icon">🔍</span> Laporan Keuangan Transparan</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><span class="trust-icon">✅</span> LKSA Resmi</div>
+  </div>
+
+  <!-- Mission Section -->
+  <section class="section">
+    <div class="container">
+      <div class="section-label">Misi Kami</div>
+      <h2 class="section-title">Lebih dari Sekadar Tempat Tinggal</h2>
+      <p class="section-sub">Kami percaya setiap anak berhak atas kasih sayang, pendidikan berkualitas, dan kesempatan untuk berkembang menjadi pribadi yang beriman, berakhlak, dan mandiri.</p>
+      <div class="mission-grid">
+        <div class="mission-card">
+          <div class="mc-icon">🛖</div>
+          <h3>Tempat yang Aman</h3>
+          <p>Hunian nyaman dan aman bagi 70 anak yatim piatu, terlantar, dan dari keluarga tidak mampu.</p>
+        </div>
+        <div class="mission-card">
+          <div class="mc-icon">🎓</div>
+          <h3>Pendidikan Formal</h3>
+          <p>Setiap anak didampingi dalam pendidikan formal dari SD hingga SMA tanpa biaya.</p>
+        </div>
+        <div class="mission-card">
+          <div class="mc-icon">⛪</div>
+          <h3>Pembinaan Rohani</h3>
+          <p>Ibadah pagi, pembinaan nilai moral, dan penguatan karakter berdasarkan iman Kristiani.</p>
+        </div>
+        <div class="mission-card">
+          <div class="mc-icon">🌾</div>
+          <h3>Kemandirian Ekonomi</h3>
+          <p>Pelatihan bertani (kol, cabai, padi), beternak sapi & ikan, serta kerajinan tangan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact Section -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-label">Dampak Donasi</div>
+      <h2 class="section-title">Donasi Anda Berarti Ini</h2>
+      <div class="impact-grid">
+        <div class="impact-tile">
+          <div class="it-amount">Rp 50.000</div>
+          <div class="it-desc">Perlengkapan alat tulis seorang anak selama 1 bulan</div>
+        </div>
+        <div class="impact-tile featured">
+          <div class="it-amount">Rp 100.000</div>
+          <div class="it-desc">Biaya makan bergizi seorang anak selama 1 minggu</div>
+        </div>
+        <div class="impact-tile">
+          <div class="it-amount">Rp 250.000</div>
+          <div class="it-desc">Seragam sekolah lengkap untuk seorang anak</div>
+        </div>
+        <div class="impact-tile">
+          <div class="it-amount">Rp 500.000</div>
+          <div class="it-desc">Bayar SPP sekolah seorang anak selama 1 bulan</div>
+        </div>
+        <div class="impact-tile">
+          <div class="it-amount">Rp 1.000.000</div>
+          <div class="it-desc">Biaya kebutuhan total seorang anak selama 2 minggu</div>
+        </div>
+        <div class="impact-tile">
+          <div class="it-amount">Rp 2.000.000</div>
+          <div class="it-desc">Sponsor penuh seorang anak selama 1 bulan</div>
+        </div>
+      </div>
+      <div class="center-btn">
+        <button class="btn-primary btn-lg" onclick="openDonate()">Mulai Berdonasi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Activities -->
+  <section class="section">
+    <div class="container">
+      <div class="section-label">Kehidupan Kami</div>
+      <h2 class="section-title">Sehari-hari di Gelora Kasih</h2>
+      <div class="activity-timeline">
+        <div class="at-item">
+          <div class="at-time">05:30</div>
+          <div class="at-dot"></div>
+          <div class="at-content">
+            <h4>Ibadah Pagi</h4>
+            <p>Hari dimulai dengan doa bersama dan renungan firman Tuhan</p>
+          </div>
+        </div>
+        <div class="at-item">
+          <div class="at-time">07:00</div>
+          <div class="at-dot"></div>
+          <div class="at-content">
+            <h4>Sarapan & Berangkat Sekolah</h4>
+            <p>Sarapan bergizi bersama, lalu berangkat ke sekolah formal</p>
+          </div>
+        </div>
+        <div class="at-item">
+          <div class="at-time">13:00</div>
+          <div class="at-dot"></div>
+          <div class="at-content">
+            <h4>Belajar & Bimbingan</h4>
+            <p>PR, belajar kelompok, dan pendampingan akademis oleh staf panti</p>
+          </div>
+        </div>
+        <div class="at-item">
+          <div class="at-time">15:30</div>
+          <div class="at-dot"></div>
+          <div class="at-content">
+            <h4>Kegiatan Pertanian & Ternak</h4>
+            <p>Merawat ladang kol, cabai, padi dan kandang sapi & kolam ikan</p>
+          </div>
+        </div>
+        <div class="at-item">
+          <div class="at-time">19:00</div>
+          <div class="at-dot"></div>
+          <div class="at-content">
+            <h4>Ibadah Malam & Istirahat</h4>
+            <p>Doa malam bersama dan waktu istirahat yang berkualitas</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Updates -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-label">Kabar Terbaru</div>
+      <h2 class="section-title">Update Kegiatan</h2>
+      <div class="news-grid" id="newsGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials / Donatur -->
+  <section class="section">
+    <div class="container">
+      <div class="section-label">Suara Donatur</div>
+      <h2 class="section-title">Mereka Sudah Ambil Bagian</h2>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p>"Saya rutin berdonasi setiap bulan. Laporan keuangan yang transparan membuat saya semakin percaya. Anak-anak di sini benar-benar diperhatikan."</p>
+          <div class="testi-author"><div class="ta-avatar">BR</div><div><b>Budi Raharjo</b><span>Donatur Bulanan, Jakarta</span></div></div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p>"Saya pernah berkunjung langsung. Anak-anaknya ceria, bersemangat belajar, dan punya rasa syukur yang luar biasa. Panti ini nyata dan amanah."</p>
+          <div class="testi-author"><div class="ta-avatar">SR</div><div><b>Sari Situmorang</b><span>Relawan, Medan</span></div></div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p>"Saya sponsor satu anak selama 2 tahun. Melihat perkembangannya yang pesat — dari pemalu jadi percaya diri — itu kepuasan yang tak ternilai."</p>
+          <div class="testi-author"><div class="ta-avatar">MT</div><div><b>Michael Tarigan</b><span>Sponsor Anak, Bandung</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="cta-banner">
+    <div class="container">
+      <h2>Jadilah Bagian dari Perubahan Nyata</h2>
+      <p>70 anak sedang menunggu uluran tangan Anda. Donasi mulai dari Rp 50.000 sudah sangat berarti.</p>
+      <div class="cta-actions">
+        <button class="btn-white btn-lg" onclick="openDonate()">❤️ Donasi Sekarang</button>
+        <button class="btn-outline-white btn-lg" onclick="showPage('volunteer')">🤝 Jadi Relawan</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ===== ABOUT PAGE ===== -->
+<section id="page-about" class="page">
+  <div class="page-hero">
+    <h1>Tentang Kami</h1>
+    <p>Mengenal lebih dalam Yayasan Panti Asuhan Gelora Kasih</p>
+  </div>
+  <div class="container section">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="section-label">Sejarah</div>
+        <h2>Dimulai dari Pelayanan Kusta, Bertumbuh Menjadi Rumah Bagi Anak-anak</h2>
+        <p>Yayasan Panti Asuhan Gelora Kasih berdiri pada 16 Juni <b>1967</b> di bawah naungan Gereja Batak Karo Protestan (GBKP). Awalnya, lembaga ini berfungsi sebagai tempat perawatan penderita kusta di wilayah Sibolangit, Deli Serdang.</p>
+        <p>Seiring waktu, dengan penuh kasih dan komitmen, fungsi lembaga ini berkembang menjadi panti asuhan yang menampung anak-anak yatim piatu, terlantar, dan dari keluarga tidak mampu — hingga hari ini melayani 70 anak.</p>
+        <p>Berlokasi di Jl. Letjen Jamin Ginting Km. 45, Kompleks Taman Jubileum 100 Tahun GBKP, Desa Sikeben/Sukamakmur, Kecamatan Sibolangit — tempat ini bukan sekadar panti, melainkan <b>rumah</b>.</p>
+      </div>
+      <div class="about-timeline">
+        <div class="timeline-item">
+          <div class="tl-year">1967</div>
+          <div class="tl-content">
+            <h4>Berdiri</h4>
+            <p>Didirikan sebagai tempat pelayanan kesehatan kusta oleh GBKP</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-year">1980s</div>
+          <div class="tl-content">
+            <h4>Transformasi</h4>
+            <p>Beralih fungsi menjadi panti asuhan anak yatim piatu dan terlantar</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-year">2017</div>
+          <div class="tl-content">
+            <h4>Registrasi Modern</h4>
+            <p>Pembaruan legalitas dan registrasi resmi di sistem Kemendikbud</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-year">2024</div>
+          <div class="tl-content">
+            <h4>Hari Ini</h4>
+            <p>70 anak asuh, sistem pertanian mandiri, dan terus berkembang</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="org-section">
+      <div class="section-label">Struktur Organisasi</div>
+      <h2 class="section-title">Tim Pengurus</h2>
+      <div class="org-grid">
+        <div class="org-card">
+          <div class="org-avatar">PBG</div>
+          <div class="org-name">Pdt. Basmi Ginting</div>
+          <div class="org-role">Direktur</div>
+        </div>
+        <div class="org-card">
+          <div class="org-avatar">ASM</div>
+          <div class="org-name">Antonius S. Milala</div>
+          <div class="org-role">Ketua</div>
+        </div>
+        <div class="org-card">
+          <div class="org-avatar">ES</div>
+          <div class="org-name">Edy Sinulingga</div>
+          <div class="org-role">Sekretaris</div>
+        </div>
+        <div class="org-card">
+          <div class="org-avatar">MLG</div>
+          <div class="org-name">Marthaty Lelly Ginting</div>
+          <div class="org-role">Bendahara</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <div class="section-label">Legalitas</div>
+      <h2 class="section-title">Informasi Resmi</h2>
+      <div class="legal-grid">
+        <div class="legal-item"><span class="li-icon">🏛️</span><div><b>Naungan</b><p>Gereja Batak Karo Protestan (GBKP)</p></div></div>
+        <div class="legal-item"><span class="li-icon">📋</span><div><b>Status</b><p>LKSA (Lembaga Kesejahteraan Sosial Anak) Resmi</p></div></div>
+        <div class="legal-item"><span class="li-icon">📅</span><div><b>Registrasi Kemendikbud</b><p>27 Februari 2017</p></div></div>
+        <div class="legal-item"><span class="li-icon">📍</span><div><b>Lokasi</b><p>Sibolangit, Deli Serdang, Sumatera Utara</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHILDREN DATABASE PAGE ===== -->
+<section id="page-children" class="page">
+  <div class="page-hero">
+    <h1>Data Anak Asuh</h1>
+    <p>70 anak yang kami layani dengan penuh kasih</p>
+  </div>
+  <div class="container section">
+    <div class="children-privacy-note">
+      <span>🔒</span>
+      <p>Demi melindungi privasi anak, informasi detail hanya ditampilkan untuk pengguna yang telah terverifikasi. Data yang ditampilkan publik bersifat umum dan tidak mengidentifikasi individu secara spesifik.</p>
+    </div>
+
+    <div class="children-stats">
+      <div class="cs-card">
+        <div class="cs-num">70</div>
+        <div class="cs-label">Total Anak</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-num">45</div>
+        <div class="cs-label">Laki-laki</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-num">25</div>
+        <div class="cs-label">Perempuan</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-num">3</div>
+        <div class="cs-label">Tingkat Pendidikan</div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="children-filter">
+      <input type="text" id="childSearch" placeholder="🔍 Cari berdasarkan nama inisial atau ID..." oninput="filterChildren()" />
+      <select id="childGender" onchange="filterChildren()">
+        <option value="">Semua Jenis Kelamin</option>
+        <option value="L">Laki-laki</option>
+        <option value="P">Perempuan</option>
+      </select>
+      <select id="childEdu" onchange="filterChildren()">
+        <option value="">Semua Pendidikan</option>
+        <option value="SD">SD</option>
+        <option value="SMP">SMP</option>
+        <option value="SMA">SMA</option>
+      </select>
+    </div>
+
+    <div class="children-grid" id="childrenGrid">
+      <!-- JS filled -->
+    </div>
+
+    <!-- Child Detail Modal -->
+    <div id="childDetailModal" class="overlay hidden">
+      <div class="modal">
+        <button class="modal-close" onclick="closeChildDetail()">✕</button>
+        <div id="childDetailContent"></div>
+        <div id="childDetailLocked" class="locked-content">
+          <div class="lock-icon">🔒</div>
+          <h3>Data Lengkap Terkunci</h3>
+          <p>Masuk sebagai staf atau admin untuk melihat informasi detail anak</p>
+          <button class="btn-primary" onclick="closeChildDetail(); openAuth()">Masuk Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sponsorship CTA -->
+    <div class="sponsor-cta">
+      <h3>💛 Program Sponsor Anak</h3>
+      <p>Sponsori satu anak secara penuh dengan donasi Rp 2.000.000 per bulan. Anda akan mendapatkan laporan perkembangan anak secara berkala.</p>
+      <button class="btn-primary" onclick="openDonate()">Menjadi Sponsor Anak</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROGRAMS PAGE ===== -->
+<section id="page-programs" class="page">
+  <div class="page-hero">
+    <h1>Program Kami</h1>
+    <p>Pendekatan holistik untuk tumbuh kembang setiap anak</p>
+  </div>
+  <div class="container section">
+    <div class="programs-detail">
+      <div class="prog-card-big">
+        <div class="pcb-icon">📚</div>
+        <h3>Program Pendidikan</h3>
+        <p>Setiap anak mendapatkan pendidikan formal dari tingkat SD hingga SMA tanpa dipungut biaya. Kami menjamin ketersediaan perlengkapan belajar, seragam, dan uang saku harian. Staf panti mendampingi proses belajar dan memberikan bimbingan bagi anak yang memerlukan perhatian khusus.</p>
+        <div class="prog-stats">
+          <div><b>15</b><span>Anak SD</span></div>
+          <div><b>28</b><span>Anak SMP</span></div>
+          <div><b>27</b><span>Anak SMA</span></div>
+        </div>
+      </div>
+      <div class="prog-card-big">
+        <div class="pcb-icon">🌾</div>
+        <h3>Program Kemandirian</h3>
+        <p>Anak-anak dilatih untuk mengolah lahan pertanian — kol, cabai, padi — dan mengelola peternakan sapi serta kolam ikan. Ini bukan hanya sumber pendapatan tambahan panti, tetapi juga bekal keterampilan hidup yang berharga bagi masa depan mereka.</p>
+        <div class="prog-tags">
+          <span>🥬 Budidaya Kol</span>
+          <span>🌶️ Cabai</span>
+          <span>🌾 Padi</span>
+          <span>🐄 Sapi</span>
+          <span>🐟 Ikan</span>
+          <span>🎨 Kerajinan</span>
+        </div>
+      </div>
+      <div class="prog-card-big">
+        <div class="pcb-icon">⛪</div>
+        <h3>Pembinaan Rohani & Karakter</h3>
+        <p>Ibadah pagi dan malam menjadi ritme keseharian. Pembinaan nilai-nilai Kristiani ditanamkan bukan sebagai kewajiban, melainkan sebagai fondasi karakter: kejujuran, kerja keras, rendah hati, dan kasih sesama.</p>
+        <div class="prog-tags">
+          <span>🙏 Ibadah Harian</span>
+          <span>📖 Renungan</span>
+          <span>🎵 Paduan Suara</span>
+          <span>🤝 Pelayanan</span>
+        </div>
+      </div>
+      <div class="prog-card-big">
+        <div class="pcb-icon">🏥</div>
+        <h3>Kesehatan & Nutrisi</h3>
+        <p>Setiap anak mendapatkan makanan bergizi tiga kali sehari. Pemeriksaan kesehatan rutin dilakukan, dan anak-anak dengan kondisi kesehatan khusus mendapatkan perhatian medis yang memadai.</p>
+        <div class="prog-tags">
+          <span>🥗 Gizi Seimbang</span>
+          <span>🏃 Olahraga Rutin</span>
+          <span>💊 Layanan Medis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINANCE PAGE ===== -->
+<section id="page-finance" class="page">
+  <div class="page-hero">
+    <h1>Transparansi Keuangan</h1>
+    <p>Kami percaya kepercayaan dibangun atas dasar keterbukaan</p>
+  </div>
+  <div class="container section">
+    <div class="transparency-intro">
+      <div class="ti-icon">🔍</div>
+      <h3>Komitmen Kami untuk Transparansi</h3>
+      <p>Setiap donasi yang masuk dikelola dengan penuh tanggung jawab dan dicatat secara transparan. Laporan keuangan dipublikasikan setiap bulan dan dapat diaudit oleh pihak yang berwenang.</p>
+    </div>
+
+    <div class="finance-summary">
+      <div class="fs-card income">
+        <div class="fs-label">Total Pemasukan 2024</div>
+        <div class="fs-amount">Rp 284.500.000</div>
+        <div class="fs-change positive">↑ 12% dari tahun lalu</div>
+      </div>
+      <div class="fs-card expense">
+        <div class="fs-label">Total Pengeluaran 2024</div>
+        <div class="fs-amount">Rp 261.200.000</div>
+        <div class="fs-change neutral">94% terserap program</div>
+      </div>
+      <div class="fs-card surplus">
+        <div class="fs-label">Dana Cadangan</div>
+        <div class="fs-amount">Rp 23.300.000</div>
+        <div class="fs-change positive">Untuk kebutuhan darurat</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h4>Sumber Pemasukan</h4>
+        <canvas id="incomeChart" height="250"></canvas>
+      </div>
+      <div class="chart-box">
+        <h4>Alokasi Pengeluaran</h4>
+        <canvas id="expenseChart" height="250"></canvas>
+      </div>
+    </div>
+
+    <div class="monthly-finance">
+      <h3>Laporan Bulanan 2024</h3>
+      <div class="table-wrap">
+        <table class="finance-table">
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th>Pemasukan</th>
+              <th>Pengeluaran</th>
+              <th>Saldo</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="financeTableBody">
+            <!-- JS filled -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="donation-sources">
+      <h3>Sumber Pendanaan</h3>
+      <div class="source-list">
+        <div class="source-item"><div class="si-bar" style="width:45%"></div><div class="si-label">Donasi Jemaat GBKP <b>45%</b></div></div>
+        <div class="source-item"><div class="si-bar" style="width:35%"></div><div class="si-label">Donasi Masyarakat Umum <b>35%</b></div></div>
+        <div class="source-item"><div class="si-bar si-green" style="width:12%"></div><div class="si-label">Hasil Pertanian & Ternak <b>12%</b></div></div>
+        <div class="source-item"><div class="si-bar si-yellow" style="width:8%"></div><div class="si-label">Kerajinan & Usaha Lain <b>8%</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== VOLUNTEER PAGE ===== -->
+<section id="page-volunteer" class="page">
+  <div class="page-hero">
+    <h1>Jadi Relawan</h1>
+    <p>Waktu dan keahlian Anda sangat berharga bagi anak-anak kami</p>
+  </div>
+  <div class="container section">
+    <div class="volunteer-intro">
+      <h2>Kami Membutuhkan Anda</h2>
+      <p>Tidak semua kontribusi berbentuk uang. Waktu, keahlian, dan kepedulian Anda sama berharganya. Bergabunglah sebagai relawan dan jadilah sosok yang menginspirasi generasi masa depan.</p>
+    </div>
+    <div class="volunteer-roles">
+      <div class="vr-card">
+        <div class="vr-icon">👩‍🏫</div>
+        <h4>Pengajar / Tutor</h4>
+        <p>Bantu anak-anak belajar matematika, sains, bahasa Inggris, atau mata pelajaran lain</p>
+        <span class="vr-time">Min. 4 jam/minggu</span>
+      </div>
+      <div class="vr-card">
+        <div class="vr-icon">👨‍⚕️</div>
+        <h4>Tenaga Medis</h4>
+        <p>Dokter, perawat, atau apoteker untuk layanan kesehatan rutin anak-anak</p>
+        <span class="vr-time">Sesuai ketersediaan</span>
+      </div>
+      <div class="vr-card">
+        <div class="vr-icon">🎨</div>
+        <h4>Pelatih Kesenian</h4>
+        <p>Seni, musik, tari, atau kerajinan tangan untuk mengembangkan bakat anak</p>
+        <span class="vr-time">Min. 2 jam/minggu</span>
+      </div>
+      <div class="vr-card">
+        <div class="vr-icon">💻</div>
+        <h4>Literasi Digital</h4>
+        <p>Mengajar komputer, internet sehat, dan keterampilan teknologi dasar</p>
+        <span class="vr-time">Min. 2 jam/minggu</span>
+      </div>
+      <div class="vr-card">
+        <div class="vr-icon">🛠️</div>
+        <h4>Tenaga Teknis</h4>
+        <p>Perbaikan fasilitas, instalasi, atau proyek konstruksi ringan</p>
+        <span class="vr-time">Per proyek</span>
+      </div>
+      <div class="vr-card">
+        <div class="vr-icon">📸</div>
+        <h4>Dokumentasi</h4>
+        <p>Fotografer atau videografer untuk mendokumentasikan kegiatan panti</p>
+        <span class="vr-time">Per kegiatan</span>
+      </div>
+    </div>
+
+    <div class="volunteer-form">
+      <h3>Formulir Pendaftaran Relawan</h3>
+      <div class="vf-grid">
+        <div class="form-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="vfName" placeholder="Nama lengkap Anda" />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="vfEmail" placeholder="email@contoh.com" />
+        </div>
+        <div class="form-group">
+          <label>No. HP *</label>
+          <input type="text" id="vfPhone" placeholder="08xx-xxxx-xxxx" />
+        </div>
+        <div class="form-group">
+          <label>Kota Asal</label>
+          <input type="text" id="vfCity" placeholder="Kota/kabupaten" />
+        </div>
+        <div class="form-group">
+          <label>Bidang Keahlian *</label>
+          <select id="vfSkill">
+            <option value="">Pilih bidang</option>
+            <option>Pengajaran / Tutoring</option>
+            <option>Medis / Kesehatan</option>
+            <option>Kesenian / Musik</option>
+            <option>Teknologi / Digital</option>
+            <option>Konstruksi / Teknis</option>
+            <option>Dokumentasi / Foto</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ketersediaan</label>
+          <select id="vfAvail">
+            <option>Weekday pagi</option>
+            <option>Weekday sore</option>
+            <option>Weekend</option>
+            <option>Fleksibel</option>
+          </select>
+        </div>
+        <div class="form-group full-col">
+          <label>Ceritakan motivasi Anda</label>
+          <textarea id="vfMotivation" placeholder="Mengapa Anda ingin menjadi relawan di sini?" rows="4"></textarea>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="submitVolunteer()">Kirim Pendaftaran</button>
+      <div id="vfMsg" class="msg-box hidden"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT PAGE ===== -->
+<section id="page-contact" class="page">
+  <div class="page-hero">
+    <h1>Hubungi Kami</h1>
+    <p>Kami siap menjawab pertanyaan dan menyambut kunjungan Anda</p>
+  </div>
+  <div class="container section">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>Informasi Kontak</h3>
+        <div class="contact-item"><span>📍</span><div><b>Alamat</b><p>Jl. Letjen Jamin Ginting Km. 45, Kompleks Taman Jubileum 100 Tahun GBKP, Desa Sikeben/Sukamakmur, Kecamatan Sibolangit, Kab. Deli Serdang, Sumatera Utara 20357</p></div></div>
+        <div class="contact-item"><span>📱</span><div><b>Telepon / WhatsApp</b><p>0812-6078-7671</p></div></div>
+        <div class="contact-item"><span>✉️</span><div><b>Email</b><p>info@gelorakasih.org</p></div></div>
+        <div class="contact-item"><span>🕐</span><div><b>Jam Operasional</b><p>Senin–Sabtu, 08:00–16:00 WIB</p></div></div>
+        <div class="contact-item"><span>🏛️</span><div><b>Naungan</b><p>Gereja Batak Karo Protestan (GBKP)</p></div></div>
+
+        <h3 style="margin-top:32px">Transfer Donasi</h3>
+        <div class="bank-cards">
+          <div class="bank-card">
+            <div class="bc-bank">Bank BRI</div>
+            <div class="bc-num">0123-456-789-012</div>
+            <div class="bc-name">a/n Yayasan Panti Asuhan Gelora Kasih</div>
+          </div>
+          <div class="bank-card">
+            <div class="bc-bank">Bank BCA</div>
+            <div class="bc-num">456-789-0123</div>
+            <div class="bc-name">a/n Yayasan Panti Asuhan Gelora Kasih</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap">
+        <h3>Kirim Pesan</h3>
+        <div class="form-group">
+          <label>Nama *</label>
+          <input type="text" id="cfName" placeholder="Nama lengkap" />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="cfEmail" placeholder="email@contoh.com" />
+        </div>
+        <div class="form-group">
+          <label>Subjek</label>
+          <select id="cfSubject">
+            <option>Informasi Donasi</option>
+            <option>Program Relawan</option>
+            <option>Kunjungan Panti</option>
+            <option>Kerja Sama Institusi</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pesan *</label>
+          <textarea id="cfMessage" placeholder="Tulis pesan Anda di sini..." rows="5"></textarea>
+        </div>
+        <button class="btn-primary full" onclick="submitContact()">Kirim Pesan</button>
+        <div id="cfMsg" class="msg-box hidden"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<section id="page-dashboard" class="page">
+  <div class="page-hero">
+    <h1>Dashboard Admin</h1>
+    <p>Kelola data, laporan, dan aktivitas panti</p>
+  </div>
+  <div class="container section">
+    <div id="dashboardGuest" class="locked-content">
+      <div class="lock-icon">🔒</div>
+      <h3>Akses Terbatas</h3>
+      <p>Silakan masuk sebagai staf atau admin untuk mengakses dashboard</p>
+      <button class="btn-primary" onclick="openAuth()">Masuk</button>
+    </div>
+    <div id="dashboardContent" class="hidden">
+      <div class="dash-welcome">
+        <h3>Selamat datang, <span id="dashUser">Admin</span>!</h3>
+        <p>Ringkasan aktivitas terbaru</p>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dc-icon">👧</div>
+          <div class="dc-num">70</div>
+          <div class="dc-label">Total Anak Asuh</div>
+        </div>
+        <div class="dash-card">
+          <div class="dc-icon">💰</div>
+          <div class="dc-num">Rp 12,4jt</div>
+          <div class="dc-label">Donasi Bulan Ini</div>
+        </div>
+        <div class="dash-card">
+          <div class="dc-icon">🤝</div>
+          <div class="dc-num">8</div>
+          <div class="dc-label">Relawan Aktif</div>
+        </div>
+        <div class="dash-card">
+          <div class="dc-icon">📝</div>
+          <div class="dc-num">24</div>
+          <div class="dc-label">Pesan Masuk</div>
+        </div>
+      </div>
+
+      <div class="dash-sections">
+        <div class="ds-section">
+          <h4>Donasi Terbaru</h4>
+          <div class="donation-list" id="dashDonationList">
+            <!-- JS filled -->
+          </div>
+        </div>
+        <div class="ds-section">
+          <h4>Relawan Terbaru</h4>
+          <div class="volunteer-list" id="dashVolunteerList">
+            <!-- JS filled -->
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-actions">
+        <h4>Kelola Data</h4>
+        <div class="aa-grid">
+          <button class="aa-btn" onclick="showPage('children')">👧 Data Anak</button>
+          <button class="aa-btn" onclick="showPage('finance')">💰 Laporan Keuangan</button>
+          <button class="aa-btn" onclick="showAdminChat()">💬 Pesan Masuk</button>
+          <button class="aa-btn" onclick="exportReport()">📄 Export Laporan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="logo-mark">GK</div>
+          <div class="logo-text">
+            <span class="logo-main">Gelora Kasih</span>
+            <span class="logo-sub">Yayasan Panti Asuhan</span>
+          </div>
+        </div>
+        <p>Melayani anak-anak yatim piatu dengan kasih, pendidikan, dan harapan sejak 1967 di Sibolangit, Sumatera Utara.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link">📘</a>
+          <a href="#" class="social-link">📸</a>
+          <a href="#" class="social-link">🐦</a>
+        </div>
+      </div>
+      <div class="footer-nav">
+        <h5>Navigasi</h5>
+        <a href="#" onclick="showPage('home')">Beranda</a>
+        <a href="#" onclick="showPage('about')">Tentang Kami</a>
+        <a href="#" onclick="showPage('children')">Anak Asuh</a>
+        <a href="#" onclick="showPage('programs')">Program</a>
+        <a href="#" onclick="showPage('finance')">Transparansi</a>
+        <a href="#" onclick="showPage('volunteer')">Relawan</a>
+      </div>
+      <div class="footer-nav">
+        <h5>Donasi</h5>
+        <a href="#" onclick="openDonate()">Donasi Sekarang</a>
+        <a href="#" onclick="showPage('children')">Sponsor Anak</a>
+        <a href="#" onclick="showPage('contact')">Transfer Bank</a>
+        <a href="#" onclick="showPage('finance')">Laporan Keuangan</a>
+      </div>
+      <div class="footer-contact">
+        <h5>Kontak</h5>
+        <p>📍 Jl. Jamin Ginting Km.45, Sibolangit, Deli Serdang, Sumut 20357</p>
+        <p>📱 0812-6078-7671</p>
+        <p>✉️ info@gelorakasih.org</p>
+        <button class="btn-primary" style="margin-top:16px" onclick="openDonate()">❤️ Donasi</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Yayasan Panti Asuhan Gelora Kasih · Di bawah naungan GBKP · Terdaftar Kemendikbud</p>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
